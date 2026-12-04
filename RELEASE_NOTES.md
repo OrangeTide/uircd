@@ -1,18 +1,24 @@
-# uircd 0.2.2
+# uircd 0.3.0
 
 uircd is a network-agnostic IRC server engine (`uircd.h`, `uircd.c`) and
 `uircd`, a threaded TLS example daemon built on it. This is an early,
 intentionally minimal release: the public API is still settling and the IRC
 command set is a subset. See "Known limitations".
 
-## Changes since 0.2.1
+## Changes since 0.2.2
 
-- Added `API.md`, a reference for the public library API (`uircd.h`): types,
-  callbacks, lifecycle, the deferred-auth flow, and the admin functions, with a
-  note that the API is not frozen and may change between releases.
+- Renamed the example daemon from `miniircd` to `uircd`, matching the library
+  name. The binary, man page (`uircd.8`), and sample config (`uircd.conf`) all
+  change name.
+- The example daemon now searches the XDG base directories for a config file
+  when `-f` is not given: `$XDG_CONFIG_HOME/uircd/uircd.conf` (default
+  `~/.config/uircd/uircd.conf`), then `uircd/uircd.conf` under each directory in
+  `$XDG_CONFIG_DIRS` (default `/etc/xdg`). A file found this way is loaded as if
+  named with `-f`; finding none is not an error.
 
-Recent releases: 0.2.1 fixed `CAP LS` and the on-join channel ban-list query for
-real clients (found with irssi); 0.2.0 added `WHOIS`.
+Recent releases: 0.2.2 added `API.md`; 0.2.1 fixed `CAP LS` and the on-join
+channel ban-list query for real clients (found with irssi); 0.2.0 added
+`WHOIS`.
 
 ## Highlights
 

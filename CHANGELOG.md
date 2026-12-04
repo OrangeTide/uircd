@@ -3,7 +3,7 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.3.0 - 2026-12-04
 
 ### Added
 
