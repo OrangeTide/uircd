@@ -1,16 +1,16 @@
-/* tls_reneg.c : TLS renegotiation / fragmentation load for miniircd.
+/* tls_reneg.c : TLS renegotiation / fragmentation load for uircd.
  *
  * Exercises how the server's non-blocking SSL_read/SSL_write loops and handshake
  * driver cope with client-initiated renegotiation (TLS 1.2), TLS 1.3 key
  * updates, heavily fragmented records (smallest fragment + 3-byte writes),
  * one-byte-per-record writes, and a renegotiation flood. The record layer is
- * OpenSSL's and trusted; the target is miniircd's own I/O handling.
+ * OpenSSL's and trusted; the target is uircd's own I/O handling.
  *
  *   openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem \
  *       -days 1 -nodes -subj /CN=localhost
  *   make SANITIZE=1     # and separately: make tsan
  *   setarch -R env TSAN_OPTIONS=halt_on_error=0 \
- *       ./miniircd -p 7960 -t 4 -c cert.pem -k key.pem &
+ *       ./uircd -p 7960 -t 4 -c cert.pem -k key.pem &
  *   cc -O2 -g -pthread -w HARDEN/harness/tls_reneg.c -o /tmp/tls_reneg \
  *       -lssl -lcrypto
  *   for r in 1 2 3 4; do /tmp/tls_reneg 7960 250; done

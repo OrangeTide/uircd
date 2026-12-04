@@ -1,11 +1,11 @@
-.TH MINIIRCD 8 "2026-11-19" "uircd 0.2.2" "System Manager's Manual"
+.TH UIRCD 8 "2026-12-04" "uircd 0.2.2" "System Manager's Manual"
 .SH NAME
-miniircd \- minimal threaded IRC server
+uircd \- minimal threaded IRC server
 .SH SYNOPSIS
-.B miniircd
+.B uircd
 .RI [ options ]
 .SH DESCRIPTION
-.B miniircd
+.B uircd
 is a small, self-contained IRC server built on the
 .B uircd
 engine. It serves ordinary IRC clients: registration
@@ -24,15 +24,21 @@ listeners and supports optional TLS.
 .PP
 Settings come from a configuration file
 .RB ( \-f )
-and from command-line options, which override the file. With no options it
-listens on port 6667 on all interfaces with no authentication required.
+and from command-line options, which override the file. When
+.B \-f
+is not given, the XDG base directories are searched for a config file (see
+.B FILES
+below). With no config file and no options it listens on port 6667 on all
+interfaces with no authentication required.
 .SH OPTIONS
 .TP
 .BI \-f " FILE"
 Read a gitconfig-style configuration file. See
 .B CONFIGURATION
 below and the bundled
-.IR miniircd.conf .
+.IR uircd.conf .
+Without this option the XDG base directories are searched instead; see
+.BR FILES .
 .TP
 .BI \-p " PORT"
 Listen port (default 6667).
@@ -173,7 +179,7 @@ Run four workers requiring login against a password file:
 .PP
 .RS
 .nf
-miniircd \-p 6667 \-t 4 \-A users.passwd \-L
+uircd \-p 6667 \-t 4 \-A users.passwd \-L
 .fi
 .RE
 .PP
@@ -181,9 +187,36 @@ Validate a configuration file without starting:
 .PP
 .RS
 .nf
-miniircd \-C \-f /etc/miniircd/miniircd.conf
+uircd \-C \-f /etc/uircd/uircd.conf
 .fi
 .RE
+.SH FILES
+When
+.B \-f
+is not given,
+.B uircd
+looks for a configuration file in the XDG base directories, in order, and
+loads the first one that is readable:
+.TP
+.I $XDG_CONFIG_HOME/uircd/uircd.conf
+Defaults to
+.I ~/.config/uircd/uircd.conf
+when
+.B $XDG_CONFIG_HOME
+is unset or not an absolute path.
+.TP
+.IR $XDG_CONFIG_DIRS /uircd/uircd.conf
+Each colon-separated directory in
+.B $XDG_CONFIG_DIRS
+in turn, defaulting to
+.I /etc/xdg
+when unset or empty.
+.PP
+Relative (non-absolute) base directories are ignored, as the spec requires. If
+no file is found the built-in defaults apply. A file found this way is loaded
+exactly as if named with
+.BR \-f :
+a parse error is fatal.
 .SH SEE ALSO
 .BR uircdpasswd (1)
 .SH BUGS

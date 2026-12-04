@@ -15,7 +15,7 @@ build fetches anything it does not verify.
   links them; there is no `curl`, `wget`, `git clone`, or download step, so
   there is no build-time network trust to verify. Grep over `Makefile` for fetch
   verbs returns only `$(SCRYPT_DIR)/sha256.o`, a local object.
-- `*.o`, `/miniircd`, and `/uircdpasswd` are in `.gitignore`; `git ls-files`
+- `*.o`, `/uircd`, and `/uircdpasswd` are in `.gitignore`; `git ls-files`
   returns no `.o`, `.a`, `.so`, or binary artifacts, so no prebuilt object is
   committed. The `vendor/daemonize.o` seen on disk is an untracked build output.
 - `third_party/libiox/VENDORED.md` pins provenance precisely: upstream URL,

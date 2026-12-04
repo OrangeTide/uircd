@@ -3,6 +3,22 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- The example daemon searches the XDG base directories for a config file when
+  `-f` is not given: `$XDG_CONFIG_HOME/uircd/uircd.conf` (default
+  `~/.config/uircd/uircd.conf`), then `uircd/uircd.conf` under each directory in
+  `$XDG_CONFIG_DIRS` (default `/etc/xdg`). A file found this way is loaded as if
+  named with `-f`; finding none is not an error.
+
+### Changed
+
+- Renamed the example daemon from `miniircd` to `uircd`, matching the library
+  name. This renames the binary, the man page (`uircd.8`), and the sample
+  config (`uircd.conf`).
+
 ## 0.2.2 - 2026-11-19
 
 ### Added
@@ -53,7 +69,7 @@ IRC command set is a subset. See "Known limitations" below.
 - Per-connection limits: per-IP connection cap, unregistered-session deadline,
   and line flood accounting.
 
-### Example daemon (miniircd)
+### Example daemon (uircd)
 
 - Threaded TLS server built on the engine: one worker per core, SO_REUSEPORT
   listeners, optional TLS (TLS 1.2 floor, renegotiation disabled), and a
@@ -74,7 +90,7 @@ IRC command set is a subset. See "Known limitations" below.
 ### Build and packaging
 
 - `make`, `make check` (sanitizer falsifiers), `make test` (functional suite),
-  `make install`, `make dist`, and man pages for `miniircd` and `uircdpasswd`.
+  `make install`, `make dist`, and man pages for `uircd` and `uircdpasswd`.
 - Continuous integration runs the build, the functional tests, the sanitizer
   harnesses, and a ThreadSanitizer load.
 

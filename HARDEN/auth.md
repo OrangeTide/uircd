@@ -77,14 +77,14 @@ code path, and a design that resolves both.
 #### 1. The scrypt KDF runs under the global lock  [H-012]
 
 - **Claim:** `auth_verify`'s ~61 ms scrypt runs while the host holds the single
-  global lock. `on_readable` takes `g_lock` across `uircd_recv` (`miniircd.c`),
+  global lock. `on_readable` takes `g_lock` across `uircd_recv` (`uircd.c`),
   which dispatches `PASS`/`OPER` to `cmd_pass`/`cmd_oper`, which call `cfg.auth`
   (`uircd.c:895,911`). Under one global lock, that 61 ms serializes every worker:
   one login stalls the whole server. It is reachable without any secret, since a
   bare `PASS <pw>` matches a shared `*` entry and account names are not secret;
   with the flood and per-IP limits a single IP can hold the lock a large fraction
   of the time, an availability DoS.
-- **Lines:** example/miniircd.c `on_readable` (`g_lock` across `uircd_recv`);
+- **Lines:** example/uircd.c `on_readable` (`g_lock` across `uircd_recv`);
   uircd.c `cmd_pass`, `cmd_oper` (`cfg.auth` under the lock); example/auth.c
   `auth_verify`.
 - **Scenario:** a registered observer pings in a loop while a few connections

@@ -24,7 +24,7 @@ owns the sockets:
 
 The engine is **not thread-safe**. A multithreaded host must serialize every
 `uircd_*` call and every callback for one engine behind a single lock. See
-`example/miniircd` for a threaded host that does this.
+`example/uircd` for a threaded host that does this.
 
 ## Using it
 

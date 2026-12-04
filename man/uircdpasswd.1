@@ -1,6 +1,6 @@
 .TH UIRCDPASSWD 1 "2026-11-19" "uircd 0.2.2" "User Commands"
 .SH NAME
-uircdpasswd \- generate a password entry for miniircd
+uircdpasswd \- generate a password entry for uircd
 .SH SYNOPSIS
 .B uircdpasswd
 .I name flags
@@ -8,7 +8,7 @@ uircdpasswd \- generate a password entry for miniircd
 .SH DESCRIPTION
 .B uircdpasswd
 produces one line for the
-.BR miniircd (8)
+.BR uircd (8)
 password file, hashing a password with scrypt. It writes the line to standard
 output; redirect or append it to the file named by the server's
 .B \-A
@@ -86,4 +86,4 @@ Keep the password file readable only by the account that runs the server; it
 holds scrypt hashes. See
 .IR SECURITY.md .
 .SH SEE ALSO
-.BR miniircd (8)
+.BR uircd (8)

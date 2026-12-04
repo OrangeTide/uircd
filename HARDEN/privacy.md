@@ -1,4 +1,4 @@
-# HARDEN surface: privacy -- what leaves the machine (uircd.c, example/miniircd.c)
+# HARDEN surface: privacy -- what leaves the machine (uircd.c, example/uircd.c)
 
 What the server discloses and to whom: data sent off the machine (telemetry,
 crash reports, phone-home), and data about one user that reaches other users or
@@ -17,7 +17,7 @@ not parsing.
   machine on its own: no telemetry, crash report, update check, or license call.
   The only data that leaves a process is IRC traffic to connected clients and
   whatever the host's `log` callback writes locally.
-- The stored client host is the raw peer IP. `example/miniircd.c:771,775` fill
+- The stored client host is the raw peer IP. `example/uircd.c:771,775` fill
   `c->peer_ip` with `inet_ntop` of the accepted address (no DNS lookup, no
   cloaking), and `uircd.c:1902` copies it into the engine client's `host`.
 - The host IP reaches the operator log. The engine logs `connect` with `c->host`
@@ -91,7 +91,7 @@ decided with the maintainer before coding.
 - The real host is unchanged everywhere it matters for enforcement: ban matching
   (`F_HOST`/`F_IP`), the per-IP cap, and the operator log all use `c->host`. So
   cloaking is display-only; operators still ban and log real addresses.
-- The cloak key is secret and per server run: `example/miniircd.c` fills
+- The cloak key is secret and per server run: `example/uircd.c` fills
   `cfg.cloak_key` from `getrandom`, so cloaks are stable within a run, change on
   restart, and cannot be reversed to the real address by an observer. Cloaking is
   on by default; `[privacy] host-cloak = false` restores raw IPs.

@@ -37,7 +37,7 @@ jobs:
       - name: Build (optimized)
         run: make
       - name: Config check
-        run: ./miniircd -C -f example/miniircd.conf
+        run: ./uircd -C -f example/uircd.conf
       - name: Functional tests (ASan + UBSan)
         run: make test
       - name: Run HARDEN harnesses (ASan + UBSan)
@@ -61,7 +61,7 @@ jobs:
           # is written to the log and the grep below turns it into a failure.
           # setarch -R disables ASLR, which TSan needs on some kernels.
           setarch -R env TSAN_OPTIONS="halt_on_error=0" \
-            ./miniircd -p 7903 -t 4 >tsan.log 2>&1 &
+            ./uircd -p 7903 -t 4 >tsan.log 2>&1 &
           srv=$!
           sleep 1
           for r in 1 2 3 4; do /tmp/tsan_load 7903 300 50; done

@@ -1,4 +1,4 @@
-/* miniircd.c : a standalone threaded, TLS-capable ircd built on uircd + libiox
+/* uircd.c : a standalone threaded, TLS-capable ircd built on uircd + libiox
  *
  * Model: one worker thread per core, each with its own libiox event loop and
  * its own SO_REUSEPORT listening socket so the kernel spreads new connections
@@ -1202,12 +1202,56 @@ load_config(const char *path, struct hostconf *hc)
     return rc;
 }
 
+/* Find a config file in the XDG base directories, used when -f is not given.
+ * The search order follows the XDG Base Directory spec:
+ *   $XDG_CONFIG_HOME/uircd/uircd.conf   (default ~/.config)
+ *   then each dir in $XDG_CONFIG_DIRS    (default /etc/xdg)
+ * Relative (non-absolute) base dirs are ignored, as the spec requires. Fills
+ * buf with the first readable path and returns 1, or returns 0 if none exists.
+ * On an OS that does not set these variables and has no HOME, nothing is found
+ * and the server simply starts from its built-in defaults. */
+static int
+default_config_path(char *buf, size_t n)
+{
+    static const char *rel = "uircd/uircd.conf";
+    const char *xdg_home = getenv("XDG_CONFIG_HOME");
+    const char *home = getenv("HOME");
+    const char *dirs;
+    char tmp[1024];
+    char *save, *d;
+
+    if (xdg_home && xdg_home[0] == '/') {
+        snprintf(buf, n, "%s/%s", xdg_home, rel);
+        if (access(buf, R_OK) == 0)
+            return 1;
+    } else if (home && home[0] == '/') {
+        snprintf(buf, n, "%s/.config/%s", home, rel);
+        if (access(buf, R_OK) == 0)
+            return 1;
+    }
+
+    dirs = getenv("XDG_CONFIG_DIRS");
+    if (!dirs || !dirs[0])
+        dirs = "/etc/xdg";
+    snprintf(tmp, sizeof(tmp), "%s", dirs);
+    for (d = strtok_r(tmp, ":", &save); d; d = strtok_r(NULL, ":", &save)) {
+        if (d[0] != '/')
+            continue;
+        snprintf(buf, n, "%s/%s", d, rel);
+        if (access(buf, R_OK) == 0)
+            return 1;
+    }
+    return 0;
+}
+
 static void
 usage(const char *prog)
 {
     fprintf(stderr,
         "usage: %s [options]\n"
-        "  -f FILE      read a gitconfig-style config file (see miniircd.conf)\n"
+        "  -f FILE      read a gitconfig-style config file (see uircd.conf);\n"
+        "               without -f, the XDG config dirs are searched, e.g.\n"
+        "               ~/.config/uircd/uircd.conf\n"
         "  -p PORT      listen port (default 6667)\n"
         "  -6           bind IPv6 (dual-stack)\n"
         "  -t N         worker threads (default: online CPUs)\n"
@@ -1262,6 +1306,7 @@ main(int argc, char **argv)
     struct uircd_config cfg;
     struct hostconf hc;
     const char *cfgpath = NULL;
+    char cfgbuf[PATH_MAX];
     char *motd = NULL;
     sigset_t block, old;
     int sig, i, opt, check_only = 0;
@@ -1280,6 +1325,11 @@ main(int argc, char **argv)
             return 0;
         }
     }
+    /* With no -f, fall back to a config file in the XDG base directories. A
+     * file found there is loaded like one named with -f (a parse error is
+     * fatal); finding none is not an error, the built-in defaults stand. */
+    if (!cfgpath && default_config_path(cfgbuf, sizeof(cfgbuf)))
+        cfgpath = cfgbuf;
     if (cfgpath && load_config(cfgpath, &hc) != 0) {
         hostconf_free(&hc);
         return 2;
@@ -1456,7 +1506,7 @@ main(int argc, char **argv)
         }
     }
 
-    logmsg("miniircd: %s on port %d, %d worker%s, TLS %s, auth %s",
+    logmsg("uircd: %s on port %d, %d worker%s, TLS %s, auth %s",
            hc.srvname, hc.port, hc.nthreads, hc.nthreads == 1 ? "" : "s",
            g_tls ? "on" : "off", hc.passwd ? "on" : "off");
 

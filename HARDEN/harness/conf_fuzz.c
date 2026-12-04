@@ -1,4 +1,4 @@
-/* conf_fuzz.c : generate one adversarial miniircd config file, to fuzz the
+/* conf_fuzz.c : generate one adversarial uircd config file, to fuzz the
  * gitconfig-style config lexer (load_config/hostconf_set/uircd_config_set).
  *
  * usage: conf_fuzz <seed> <outpath>
@@ -16,7 +16,7 @@
  *   export ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:exitcode=99
  *   for s in $(seq 1 3000); do
  *       /tmp/conf_fuzz $s /tmp/f.conf
- *       timeout 10 ./miniircd -C -f /tmp/f.conf >/dev/null 2>err || true
+ *       timeout 10 ./uircd -C -f /tmp/f.conf >/dev/null 2>err || true
  *       grep -qiE "Sanitizer|runtime error|memory leaks" err && echo "BUG seed=$s"
  *   done
  *

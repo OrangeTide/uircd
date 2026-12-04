@@ -5,7 +5,7 @@
  * server, so it is a driver, not a self-contained harness.
  *
  *   make
- *   bash -c 'ulimit -n 64; exec ./miniircd -p 7910 -t 1 -P 5000' &
+ *   bash -c 'ulimit -n 64; exec ./uircd -p 7910 -t 1 -P 5000' &
  *   SRV=$!
  *   cc -O2 -w HARDEN/harness/emfile_load.c -o /tmp/emfile_load
  *   # sample server CPU (utime+stime, fields 14/15 of /proc/PID/stat) over the

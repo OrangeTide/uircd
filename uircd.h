@@ -15,7 +15,7 @@
  * what to send and when to drop a connection.
  *
  * The engine is NOT thread-safe. A multithreaded host must serialize every
- * uircd_* call and every callback behind a single lock. See example/miniircd.
+ * uircd_* call and every callback behind a single lock. See example/uircd.
  */
 
 #define UIRCD_OK  (0)

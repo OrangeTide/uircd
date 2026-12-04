@@ -1,4 +1,4 @@
-/* auth.h : scrypt passwd-file authentication for miniircd */
+/* auth.h : scrypt passwd-file authentication for uircd */
 
 #ifndef AUTH_H
 #define AUTH_H

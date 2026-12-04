@@ -107,7 +107,7 @@ cmd_join, cmd_kline, cmd_kill, cmd_nick, cmd_privmsg all execute). Expected:
 
 ## auth_timing  (H-003)
 
-A load driver, not a self-contained harness: it needs a running `miniircd`
+A load driver, not a self-contained harness: it needs a running `uircd`
 started with a passwd file and `-L`. It times a rejected login's first response
 byte for a name that exists (the KDF runs) versus one that does not (no KDF), and
 prints both distributions with a PASS/FAIL verdict on the median gap. With async
@@ -115,13 +115,13 @@ auth the verdict is delivered at a fixed deadline for both, so the medians
 overlap and timing does not enumerate names.
 
 ```sh
-make                                     # optimized miniircd + tool
+make                                     # optimized uircd + tool
 ./uircdpasswd alice c secret > /tmp/t.passwd
 cc -O2 -g -std=c11 -D_GNU_SOURCE HARDEN/harness/auth_timing.c \
    -o /tmp/auth_timing -lpthread -lssl -lcrypto
 
 # Positive: the shipped 120ms deadline exceeds the KDF, so the medians overlap.
-./miniircd -p 7910 -A /tmp/t.passwd -L >/dev/null 2>&1 &
+./uircd -p 7910 -A /tmp/t.passwd -L >/dev/null 2>&1 &
 /tmp/auth_timing 7910 alice ghost 200          # expect PASS, gap ~1ms
 kill %1
 
@@ -129,7 +129,7 @@ kill %1
 # KDF cost re-exposes the leak. Put it in a config file (a pipe is not seekable).
 printf '[auth]\npasswd = /tmp/t.passwd\nrequire-login = true\n'\
 'auth-deadline-ms = 1\nauth-jitter-ms = 0\n[listen]\nport = 7912\n' > /tmp/fast.conf
-./miniircd -f /tmp/fast.conf >/dev/null 2>&1 &
+./uircd -f /tmp/fast.conf >/dev/null 2>&1 &
 /tmp/auth_timing 7912 alice ghost 200          # expect FAIL, gap ~60ms
 kill %1
 ```
@@ -140,7 +140,7 @@ handshake runs before the timed section, so the measurement is the same:
 ```sh
 openssl req -x509 -newkey rsa:2048 -keyout /tmp/k.pem -out /tmp/c.pem \
    -days 1 -nodes -subj /CN=irc.test
-./miniircd -p 7697 -A /tmp/t.passwd -L -c /tmp/c.pem -k /tmp/k.pem >/dev/null 2>&1 &
+./uircd -p 7697 -A /tmp/t.passwd -L -c /tmp/c.pem -k /tmp/k.pem >/dev/null 2>&1 &
 /tmp/auth_timing -s 7697 alice ghost 200       # expect PASS, gap ~2ms
 kill %1
 ```
@@ -158,7 +158,7 @@ shrinks the measured gap, so the TLS control is run with a tighter threshold
 (H-014). Give the server a high `-P` so the per-IP cap does not refuse the load:
 
 ```sh
-./miniircd -p 7920 -t 4 -A /tmp/t.passwd -L -P 1000 >/dev/null 2>&1 &
+./uircd -p 7920 -t 4 -A /tmp/t.passwd -L -P 1000 >/dev/null 2>&1 &
 /tmp/auth_timing -c 8  7920 alice ghost 40     # within pool capacity: gap ~1ms
 /tmp/auth_timing -c 64 7920 alice ghost 30     # saturated: both ~1s, gap grows
 kill %1
@@ -176,7 +176,7 @@ the worker-interaction races.
 
 ```sh
 make tsan
-setarch -R env TSAN_OPTIONS=halt_on_error=0 ./miniircd -p 7903 -t 4 &
+setarch -R env TSAN_OPTIONS=halt_on_error=0 ./uircd -p 7903 -t 4 &
 cc -O2 -g -pthread -w HARDEN/harness/tsan_load.c -o /tmp/tsan_load
 for r in 1 2 3 4; do /tmp/tsan_load 7903 300 50; done
 ```

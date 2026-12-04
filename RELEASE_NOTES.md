@@ -1,7 +1,7 @@
 # uircd 0.2.2
 
 uircd is a network-agnostic IRC server engine (`uircd.h`, `uircd.c`) and
-`miniircd`, a threaded TLS example daemon built on it. This is an early,
+`uircd`, a threaded TLS example daemon built on it. This is an early,
 intentionally minimal release: the public API is still settling and the IRC
 command set is a subset. See "Known limitations".
 
@@ -37,7 +37,7 @@ real clients (found with irssi); 0.2.0 added `WHOIS`.
   flood accounting. The engine is single-threaded by design and the host
   serializes access.
 
-## Example daemon (miniircd)
+## Example daemon (uircd)
 
 - One worker per core, SO_REUSEPORT listeners, optional TLS (TLS 1.2 floor,
   renegotiation disabled), and a bounded off-lock scrypt thread pool for login
@@ -56,7 +56,7 @@ real clients (found with irssi); 0.2.0 added `WHOIS`.
 ## Build and install
 
 ```sh
-make                # build ./miniircd and ./uircdpasswd
+make                # build ./uircd and ./uircdpasswd
 make check          # run the HARDEN falsifiers under ASan + UBSan
 make test           # run the functional test suite under ASan + UBSan
 sudo make install   # install binaries, man pages, and a sample config

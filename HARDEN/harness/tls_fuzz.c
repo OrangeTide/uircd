@@ -1,4 +1,4 @@
-/* tls_fuzz.c : adversarial TLS record-layer input for miniircd (UIRCD-010).
+/* tls_fuzz.c : adversarial TLS record-layer input for uircd (UIRCD-010).
  *
  * mode "fuzz"      : each connection sends a random malformed/partial TLS
  *                    pattern (random bytes, truncated records, oversized length
@@ -13,7 +13,7 @@
  *   openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem \
  *       -days 1 -nodes -subj /CN=localhost
  *   make SANITIZE=1
- *   ./miniircd -p 7930 -t 2 -c cert.pem -k key.pem -P 2 &   SRV=$!
+ *   ./uircd -p 7930 -t 2 -c cert.pem -k key.pem -P 2 &   SRV=$!
  *   cc -O2 -pthread -w HARDEN/harness/tls_fuzz.c -o /tmp/tls_fuzz
  *
  *   # slowloris: half-open handshakes accumulate past the per-IP cap; count the

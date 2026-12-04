@@ -1,4 +1,4 @@
-/* uircdpasswd.c : generate a scrypt passwd line for miniircd */
+/* uircdpasswd.c : generate a scrypt passwd line for uircd */
 
 #include "b64.h"
 #include "crypto_scrypt.h"

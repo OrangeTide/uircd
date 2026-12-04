@@ -1,4 +1,4 @@
-/* auth.c : scrypt passwd-file authentication for miniircd */
+/* auth.c : scrypt passwd-file authentication for uircd */
 
 #include "auth.h"
 #include "b64.h"

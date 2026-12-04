@@ -14,7 +14,7 @@ Two findings share one root cause.
   with the default `N=16384, r=8, p=1`.
 - **H-012 (global-lock stall):** that ~61 ms scrypt runs **under the single
   global lock**. The host holds `g_lock` across `uircd_recv`
-  (`miniircd.c` `on_readable`), which dispatches `PASS`/`OPER` to
+  (`uircd.c` `on_readable`), which dispatches `PASS`/`OPER` to
   `cmd_pass`/`cmd_oper`, which call `cfg.auth` (`uircd.c:895,911`). So one login
   stalls every worker for the KDF duration. Reachable without any secret: a bare
   `PASS <pw>` matches a shared `*` entry, and account names are not secret.
@@ -74,7 +74,7 @@ Authentication becomes three-valued and resumable.
   `uircd_auth_complete` after `uircd_closed` for that client. The engine treats a
   complete for a client that is not awaiting that auth as a no-op.
 
-### Host implementation (miniircd)
+### Host implementation (uircd)
 
 - Split `auth.c` into `auth_lookup(kind, name) -> entry* | MISS` (cheap, may run
   under the lock) and `auth_compute(entry, pass) -> ok` (the scrypt, no lock).
@@ -137,7 +137,7 @@ job is zeroed after compute.
 - `uircd.c`: awaiting-auth client state; `cmd_pass`/`cmd_oper` handle `PENDING`;
   resume logic mirroring synchronous completion; guard stale completes.
 - `example/auth.c`: split lookup vs compute; zero the password copy.
-- `example/miniircd.c`: KDF thread pool + bounded queue; deadline timer; result
+- `example/uircd.c`: KDF thread pool + bounded queue; deadline timer; result
   delivery over the self-pipe; generation/token lifetime guard; config keys
   `[auth] auth-deadline-ms`, `auth-jitter-ms`, `kdf-threads`.
 - HARDEN: this note; H-012 (WARN) and the OPP row; falsifiers below.

@@ -1,5 +1,5 @@
 *.o
-/miniircd
+/uircd
 /uircdpasswd
 /version.h
 /uircd-*.tar.gz

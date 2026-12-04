@@ -1,4 +1,4 @@
-# Makefile : uircd library, miniircd example, and the passwd tool
+# Makefile : uircd library, uircd example daemon, and the passwd tool
 #
 #   make              build everything (optimized)
 #   make SANITIZE=1   build with AddressSanitizer + UndefinedBehaviorSanitizer
@@ -69,10 +69,10 @@ IOX_OBJS    = $(IOX_DIR)/iox_loop.o $(IOX_DIR)/iox_fd.o \
 SCRYPT_OBJS = $(SCRYPT_DIR)/crypto_scrypt.o \
               $(SCRYPT_DIR)/crypto_scrypt_smix.o \
               $(SCRYPT_DIR)/sha256.o
-EX_OBJS     = $(EX)/miniircd.o $(EX)/auth.o $(EX)/b64.o vendor/daemonize.o
+EX_OBJS     = $(EX)/uircd.o $(EX)/auth.o $(EX)/b64.o vendor/daemonize.o
 TOOL_OBJS   = tools/uircdpasswd.o $(EX)/b64.o
 
-BINS = miniircd uircdpasswd
+BINS = uircd uircdpasswd
 
 HARNESS_DIR = HARDEN/harness
 HARNESSES   = kline_self_uaf conn_cap ban_negation async_auth dispatch_fuzz \
@@ -82,7 +82,7 @@ HARNESS_SAN = -fsanitize=address,undefined -fno-omit-frame-pointer \
 
 all: $(BINS)
 
-miniircd: $(LIB_OBJS) $(IOX_OBJS) $(SCRYPT_OBJS) $(EX_OBJS)
+uircd: $(LIB_OBJS) $(IOX_OBJS) $(SCRYPT_OBJS) $(EX_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 # Generated version header (build output, not committed). FORCE keeps it in step
@@ -93,7 +93,7 @@ version.h: version.mk FORCE
 	@cmp -s $@.tmp $@ 2>/dev/null || mv $@.tmp $@
 	@rm -f $@.tmp
 
-$(EX)/miniircd.o: version.h
+$(EX)/uircd.o: version.h
 FORCE:
 
 uircdpasswd: $(TOOL_OBJS) $(SCRYPT_OBJS)
@@ -170,20 +170,20 @@ clean:
 # sample config. DESTDIR stages the tree for packaging.
 install: all
 	$(INSTALL) -d $(DESTDIR)$(SBINDIR) $(DESTDIR)$(BINDIR)
-	$(INSTALL) -m 755 miniircd $(DESTDIR)$(SBINDIR)/miniircd
+	$(INSTALL) -m 755 uircd $(DESTDIR)$(SBINDIR)/uircd
 	$(INSTALL) -m 755 uircdpasswd $(DESTDIR)$(BINDIR)/uircdpasswd
 	$(INSTALL) -d $(DESTDIR)$(MANDIR)/man8 $(DESTDIR)$(MANDIR)/man1
-	$(INSTALL) -m 644 man/miniircd.8 $(DESTDIR)$(MANDIR)/man8/miniircd.8
+	$(INSTALL) -m 644 man/uircd.8 $(DESTDIR)$(MANDIR)/man8/uircd.8
 	$(INSTALL) -m 644 man/uircdpasswd.1 $(DESTDIR)$(MANDIR)/man1/uircdpasswd.1
 	$(INSTALL) -d $(DESTDIR)$(DOCDIR)
-	$(INSTALL) -m 644 example/miniircd.conf $(DESTDIR)$(DOCDIR)/miniircd.conf
+	$(INSTALL) -m 644 example/uircd.conf $(DESTDIR)$(DOCDIR)/uircd.conf
 
 uninstall:
-	rm -f $(DESTDIR)$(SBINDIR)/miniircd
+	rm -f $(DESTDIR)$(SBINDIR)/uircd
 	rm -f $(DESTDIR)$(BINDIR)/uircdpasswd
-	rm -f $(DESTDIR)$(MANDIR)/man8/miniircd.8
+	rm -f $(DESTDIR)$(MANDIR)/man8/uircd.8
 	rm -f $(DESTDIR)$(MANDIR)/man1/uircdpasswd.1
-	rm -f $(DESTDIR)$(DOCDIR)/miniircd.conf
+	rm -f $(DESTDIR)$(DOCDIR)/uircd.conf
 	-rmdir $(DESTDIR)$(DOCDIR)
 
 .PHONY: all sanitize tsan check test clean install uninstall \

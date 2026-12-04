@@ -10,7 +10,7 @@
  * Build the server under ThreadSanitizer and drive it with this program:
  *
  *   make tsan
- *   setarch -R env TSAN_OPTIONS=halt_on_error=0 ./miniircd -p 7903 -t 4 &
+ *   setarch -R env TSAN_OPTIONS=halt_on_error=0 ./uircd -p 7903 -t 4 &
  *   cc -O2 -g -pthread -w HARDEN/harness/tsan_load.c -o /tmp/tsan_load
  *   for r in 1 2 3 4; do /tmp/tsan_load 7903 300 50; done
  *

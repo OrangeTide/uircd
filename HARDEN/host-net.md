@@ -1,4 +1,4 @@
-# HARDEN surface: network host, threading, and TLS (example/miniircd.c)
+# HARDEN surface: network host, threading, and TLS (example/uircd.c)
 
 The example binary owns the sockets, the worker threads, the per-connection
 output buffers, and the OpenSSL plumbing. The uircd engine is serialized behind
@@ -46,7 +46,7 @@ the engine never sees.
   IP can therefore occupy up to `max_clients` (default 1024) slots for roughly
   three minutes each, or indefinitely if it answers PINGs, denying service to
   everyone else without authenticating.
-- **Lines:** example/miniircd.c `on_accept` (no per-IP accounting); uircd.c
+- **Lines:** example/uircd.c `on_accept` (no per-IP accounting); uircd.c
   `uircd_tick` (ping is the only reaper); uircd.c `uircd_accept` (global cap
   only).
 - **Scenario:** open 1024 TCP connections from one host, send nothing; the
@@ -87,7 +87,7 @@ the engine never sees.
     `now_ms == 0` first tick cannot underflow.
 - **Lines:** uircd.c `uircd_accept` (per-IP loop); uircd.c `uircd_tick`
   (deadline); uircd.h `struct uircd_config` (`max_per_ip`, `reg_timeout_ms`).
-  example/miniircd.c exposes both as `-P` and `-R`.
+  example/uircd.c exposes both as `-P` and `-R`.
 - **Falsifier:** `HARDEN/harness/conn_cap.c`, built and run under ASan+UBSan this
   round. Opens `max_per_ip` connections from one IP and asserts the next is
   refused while a second IP is accepted, then ticks past `reg_timeout_ms` (and
@@ -119,11 +119,11 @@ over 1600+ connections).
   `IOX_READ` in one poll pass and `on_writable` closed the connection (a write
   error, or `want_close` with the buffer now drained), `close_conn` freed the
   `conn`; `on_io` then passed the freed pointer to `on_readable`. TSan caught the
-  read in `on_readable` (miniircd.c:301) against the `free` in `close_conn`
+  read in `on_readable` (uircd.c:301) against the `free` in `close_conn`
   reached from `on_writable`, both on the same worker thread in one
   `iox_loop_poll` pass. Reachable by any client; an abrupt close while the server
   is still flushing fan-out output is the natural trigger.
-- **Lines:** example/miniircd.c `on_io`; `on_writable` (its `close_conn` paths);
+- **Lines:** example/uircd.c `on_io`; `on_writable` (its `close_conn` paths);
   `close_conn`.
 - **Falsifier:** `HARDEN/harness/tsan_load.c` driving a `make tsan` server with
   more than one worker. Before the fix TSan reports `heap-use-after-free` with
@@ -142,7 +142,7 @@ over 1600+ connections).
   synchronization; TSan reports the main write against a worker read. Benign in
   practice (a late read just delays a worker's exit by one loop pass) but a real
   race.
-- **Lines:** example/miniircd.c `g_stop` declaration; write in `main`; reads in
+- **Lines:** example/uircd.c `g_stop` declaration; write in `main`; reads in
   `on_wake` and `worker_main`.
 - **Falsifier:** the same TSan run reports a data race on global `g_stop`; 0
   after the fix.
@@ -176,7 +176,7 @@ This round verified it and found it wrong.
   by `max_clients` and the per-IP cap but also by `RLIMIT_NOFILE`, which may be
   lower) turns the server's own accept loop into a denial of service. The
   condition was logged nowhere.
-- **Lines:** example/miniircd.c `on_accept` (the former bare `break`).
+- **Lines:** example/uircd.c `on_accept` (the former bare `break`).
 - **Falsifier:** `HARDEN/harness/emfile_load.c` against a server run under a low
   `RLIMIT_NOFILE` (`ulimit -n 64`). Sampling the server's `utime+stime` over a
   3-second exhaustion window: ~300 ticks (a pegged core) before the fix, ~1
@@ -237,13 +237,13 @@ Drove the TLS port with adversarial input (`HARDEN/harness/tls_fuzz.c`): random
 bytes, truncated records, oversized length fields, drip-fed handshakes, and
 record-shaped noise, plus a slowloris mode that holds a partial handshake open.
 OpenSSL's record parsing was taken as the trusted boundary; the target was how
-miniircd handles the SSL error returns and the handshake lifetime.
+uircd handles the SSL error returns and the handshake lifetime.
 
 ### Observed
 
 - 1500 malformed-record connections across five rounds under ASan+UBSan left no
   report, did not crash the server, did not peg CPU, and legitimate TLS clients
-  were still served afterward. miniircd's `SSL_accept`/`SSL_read`/`SSL_write`
+  were still served afterward. uircd's `SSL_accept`/`SSL_read`/`SSL_write`
   error handling (the `drive_handshake` default branch, the `on_readable`/
   `on_writable` close paths) is memory-safe on this input.
 
@@ -257,7 +257,7 @@ miniircd handles the SSL error returns and the handshake lifetime.
   to a connection still handshaking. A slow or abandoned TLS handshake held an
   fd and an SSL object with no deadline, and one IP could hold far more than its
   configured cap: a slowloris on the handshake.
-- **Lines:** example/miniircd.c `on_accept` (the TLS branch sets `handshaking`
+- **Lines:** example/uircd.c `on_accept` (the TLS branch sets `handshaking`
   but does not count the conn); `drive_handshake` (waits on `WANT_READ`
   indefinitely); `on_tick` (engine tick only, no host sweep before this round).
 - **Scenario:** with `-P 2`, open 200 connections to the TLS port, send a
@@ -294,7 +294,7 @@ parser of untrusted-shaped bytes, so it was checked for memory safety.
   applies the command line, runs the same validation, prints `config OK` or a
   file:line error, and exits without binding a socket or starting a thread. This
   is the fuzz entry point and a useful operator "configtest".
-- Drove `miniircd -C -f <file>` (built under ASan+UBSan, `detect_leaks=1`,
+- Drove `uircd -C -f <file>` (built under ASan+UBSan, `detect_leaks=1`,
   `abort_on_error=1`) over 3000 adversarial files from
   `HARDEN/harness/conf_fuzz.c`: random bytes with embedded NULs, a single huge
   line past the 1 MiB `read_file` cap, hundreds of thousands of lines, long runs
@@ -323,7 +323,7 @@ parser of untrusted-shaped bytes, so it was checked for memory safety.
 ## Round 9 (2026-11-18) -- TLS renegotiation and fragmentation
 
 Closed round 6's remaining gap: no renegotiation or fragmentation fuzzing. The
-record layer is OpenSSL's and trusted; the target is miniircd's own non-blocking
+record layer is OpenSSL's and trusted; the target is uircd's own non-blocking
 `SSL_read`/`SSL_write` loops and the handshake driver.
 
 ### Observed
@@ -370,7 +370,7 @@ busy-loop.
   reserve the shed branch is skipped, `on_accept` breaks, and the still-readable
   listener re-fires it immediately: that worker spins. Under sustained exhaustion
   all workers spin.
-- **Lines:** example/miniircd.c `on_accept` (the EMFILE branch relied solely on
+- **Lines:** example/uircd.c `on_accept` (the EMFILE branch relied solely on
   the reserve to make progress).
 - **Scenario:** `ulimit -n 96`, `-t 4`, flood from several holders. Process
   `utime+stime` over a 4-second exhaustion window: ~1600 ticks, i.e. all four

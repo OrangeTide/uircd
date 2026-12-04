@@ -1,4 +1,4 @@
-/* tls_load.c : concurrent TLS client load to exercise the miniircd handshake
+/* tls_load.c : concurrent TLS client load to exercise the uircd handshake
  * and handshake-close paths under ThreadSanitizer. Mixes full handshakes with
  * aborted and garbage connections so drive_handshake's error/close paths run.
  *
@@ -14,7 +14,7 @@
  *       -days 1 -nodes -subj /CN=localhost
  *   make tsan
  *   setarch -R env TSAN_OPTIONS=halt_on_error=0 \
- *       ./miniircd -p 7920 -t 4 -c cert.pem -k key.pem &
+ *       ./uircd -p 7920 -t 4 -c cert.pem -k key.pem &
  *   cc -O2 -g -pthread -w HARDEN/harness/tls_load.c -o /tmp/tls_load \
  *       -lssl -lcrypto
  *   for r in 1 2 3; do /tmp/tls_load 7920 250 30; done

@@ -1,6 +1,6 @@
 /* auth_timing.c : falsifier for the login timing side channel (H-003)
  *
- * A load driver, not a self-contained harness: it needs a running miniircd
+ * A load driver, not a self-contained harness: it needs a running uircd
  * started with a passwd file and require-login. It measures the response
  * latency of a rejected login for two cases:
  *
@@ -29,7 +29,7 @@
  *
  * Run (see HARDEN/harness/README.md for the two-sided discrimination check):
  *   ./uircdpasswd alice c secret > /tmp/t.passwd
- *   ./miniircd -p 7910 -A /tmp/t.passwd -L &
+ *   ./uircd -p 7910 -A /tmp/t.passwd -L &
  *   /tmp/auth_timing 7910 alice ghost 200
  *   /tmp/auth_timing -s 7697 alice ghost 200    # TLS, server run with -c/-k
  */

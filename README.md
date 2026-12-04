@@ -6,7 +6,7 @@ it.
 - `uircd.h` / `uircd.c` -- the server core. It parses IRC, tracks clients and
   channels, enforces bans and authentication, and decides what to send. It does
   no networking: the host owns the sockets.
-- `example/miniircd.c` -- a standalone, threaded, TLS-capable ircd that drives
+- `example/uircd.c` -- a standalone, threaded, TLS-capable ircd that drives
   the core using the vendored [libiox](https://github.com/OrangeTide/libiox)
   event loop.
 
@@ -25,7 +25,7 @@ uircd_tick(s, now_ms);          /* call ~1/sec: pings, timeouts */
 ```
 
 The core is **not** thread-safe by design; a threaded host serializes every
-call behind one lock. `example/miniircd.c` shows exactly that.
+call behind one lock. `example/uircd.c` shows exactly that.
 
 See [`API.md`](API.md) for the full API reference (types, callbacks, lifecycle,
 the deferred-auth flow, and the admin functions). The API is not frozen and may
@@ -34,7 +34,7 @@ change between releases.
 ## Building
 
 ```sh
-make                # optimized build: ./miniircd and ./uircdpasswd
+make                # optimized build: ./uircd and ./uircdpasswd
 make SANITIZE=1     # AddressSanitizer + UndefinedBehaviorSanitizer build
 make check          # build and run the HARDEN falsifiers under sanitizers
 make test           # build and run the functional test suite under sanitizers
@@ -45,8 +45,8 @@ make clean
 Requirements: a C11 compiler, pthreads, and OpenSSL (`libssl`/`libcrypto`) for
 the example's TLS. The core (`uircd.c`) itself needs none of these.
 
-`make install` installs `miniircd` to `$(PREFIX)/sbin`, `uircdpasswd` to
-`$(PREFIX)/bin`, the man pages (`miniircd.8`, `uircdpasswd.1`), and a sample
+`make install` installs `uircd` to `$(PREFIX)/sbin`, `uircdpasswd` to
+`$(PREFIX)/bin`, the man pages (`uircd.8`, `uircdpasswd.1`), and a sample
 config under `$(PREFIX)/share/doc/uircd`. `PREFIX` defaults to `/usr/local`;
 override it, the individual directories, or `DESTDIR` for a staged packaging
 install. `make uninstall` removes them.
@@ -58,10 +58,10 @@ Colin Percival's scrypt (password hashing for the example). Each has a
 ## Running the example
 
 ```sh
-./miniircd -p 6667                      # plaintext, one worker per CPU
-./miniircd -p 6697 -c cert.pem -k key.pem   # TLS
-./miniircd -p 6667 -t 4 -A users.passwd -L  # 4 workers, require login
-./miniircd -p 6667 -d                   # daemonize into the background
+./uircd -p 6667                      # plaintext, one worker per CPU
+./uircd -p 6697 -c cert.pem -k key.pem   # TLS
+./uircd -p 6667 -t 4 -A users.passwd -L  # 4 workers, require login
+./uircd -p 6667 -d                   # daemonize into the background
 ```
 
 `-h` lists every option. The server runs one worker thread per core, each with
@@ -86,12 +86,12 @@ and wires both to a gitconfig-style file, so the config format lives in the
 host, not the library.
 
 ```sh
-./miniircd -f miniircd.conf              # read settings from a file
-./miniircd -f miniircd.conf -p 6697      # file settings, port overridden
+./uircd -f uircd.conf              # read settings from a file
+./uircd -f uircd.conf -p 6697      # file settings, port overridden
 ```
 
-Command-line options override the file. `./miniircd -C -f miniircd.conf` parses
-and checks a configuration then exits, without binding a port. `example/miniircd.conf`
+Command-line options override the file. `./uircd -C -f uircd.conf` parses
+and checks a configuration then exits, without binding a port. `example/uircd.conf`
 is a documented sample; the sections are `[server]` (name, network, motd), `[listen]` (port,
 ipv6), `[tls]` (cert, key, handshake-timeout), `[auth]` (passwd, require-login,
 auth-deadline-ms, auth-jitter-ms, kdf-threads), `[privacy]` (host-cloak), and
@@ -100,6 +100,13 @@ max-channels, ping-interval, ping-timeout, flood-lines, flood-window). Times in 
 in seconds; the `[auth]` deadline and jitter are in milliseconds, as their names
 say. An omitted key keeps the built-in default. `-h` lists every command-line
 option.
+
+Without `-f`, uircd searches the XDG base directories and loads the first config
+file it finds: `$XDG_CONFIG_HOME/uircd/uircd.conf` (default
+`~/.config/uircd/uircd.conf`), then `uircd/uircd.conf` under each directory in
+`$XDG_CONFIG_DIRS` (default `/etc/xdg`). A file found this way is loaded just as
+if named with `-f`, so a parse error is fatal. Finding none is not an error; the
+built-in defaults apply.
 
 ## Authentication
 
